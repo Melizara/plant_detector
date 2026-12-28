@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!plant_ai/**
+!assets/plant_disease_model.tflite
+!assets/plant_labels.txt
+!samples/**
+!app.py
+!main.py
+**/__pycache__

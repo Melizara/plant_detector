@@ -43,3 +43,11 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Python
+__pycache__/
+.venv/
+venv/
+.pytest_cache/
+# Images téléchargées par scripts/evaluate.py
+data/

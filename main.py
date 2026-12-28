@@ -1,61 +1,121 @@
-import io
-from PIL import Image
-from fastapi import FastAPI, File, UploadFile
-import numpy as np
-import tensorflow as tf
+"""API de diagnostic des maladies des feuilles, avec l'interface Gradio.
 
-app = FastAPI(title="Plant  Detection API")
+    uvicorn main:app --host 0.0.0.0 --port 7860
 
-MODEL_PATH = "assets/plant_disease_model.tflite"
-LABELS_PATH = "assets/plant_labels.txt"
+- `GET  /health`  : état du service et du modèle
+- `POST /predict` : diagnostic d'une photo (multipart, champ `file`)
+- `GET  /docs`    : documentation Swagger
+- `/`             : interface Gradio
+"""
 
-with open(LABELS_PATH, "r", encoding="utf-8") as f:
-  LABELS = [line.strip() for line in f.readlines() if line.strip()]
+from __future__ import annotations
 
-interpreter = tf.lite.Interpreter(model_path=MODEL_PATH)
-interpreter.allocate_tensors()
+from contextlib import asynccontextmanager
 
-input_details = interpreter.get_input_details()
-output_details = interpreter.get_output_details()
+import gradio as gr
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from pydantic import BaseModel
 
-input_shape = input_details[0]["shape"]
-img_height, img_width = input_shape[1], input_shape[2]
+from app import build_demo
+from plant_ai import InvalidImageError, diagnose, get_classifier, open_image
 
-
-@app.get("/")
-def home():
-  return {"status": "online", "message": "API Détecteur de plantes opérationnelle !"}
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 Mo
 
 
-@app.post("/predict")
-async def predict(file: UploadFile = File(...)):
-
-  contents = await file.read()
-  image = (
-      Image.open(io.BytesIO(contents))
-      .convert("RGB")
-      .resize((img_width, img_height))
-  )
+class Candidate(BaseModel):
+    label: str
+    plante: str
+    saine: bool
+    maladie: str | None
+    confidence: float
 
 
-  input_data = np.expand_dims(image, axis=0).astype(np.float32)
+class DiagnosticOut(BaseModel):
+    label: str
+    plante: str
+    categorie: str
+    saine: bool
+    maladie: str | None
+    ensoleillement: str
+    sol: str
+    arrosage: str
+    entretien: str
 
 
-  interpreter.set_tensor(input_details[0]["index"], input_data)
-  interpreter.invoke()
-  output_data = interpreter.get_tensor(output_details[0]["index"])
+class PredictResponse(BaseModel):
+    prediction: str
+    confidence: float
+    class_index: int
+    diagnostic: DiagnosticOut
+    top: list[Candidate]
 
-  predicted_index = np.argmax(output_data[0])
-  confidence = float(np.max(output_data[0]))
 
-  predicted_label = (
-      LABELS[predicted_index]
-      if predicted_index < len(LABELS)
-      else f"Classe {predicted_index}"
-  )
+class HealthResponse(BaseModel):
+    status: str
+    classes: int
+    input_size: list[int]
 
-  return {
-      "prediction": predicted_label,
-      "confidence": round(confidence, 4),
-      "class_index": int(predicted_index),
-  }
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    get_classifier()  # charge le modèle au démarrage, pas à la première requête
+    yield
+
+
+app = FastAPI(
+    title="Plant Detector API",
+    description="Diagnostic des maladies des plantes à partir de la photo d'une feuille (MobileNetV2, 38 classes PlantVillage).",
+    version="2.0.0",
+    lifespan=lifespan,
+)
+
+
+@app.get("/health", response_model=HealthResponse, tags=["service"])
+def health() -> HealthResponse:
+    classifier = get_classifier()
+    return HealthResponse(status="online", classes=len(classifier.labels), input_size=list(classifier.input_size))
+
+
+@app.post(
+    "/predict",
+    response_model=PredictResponse,
+    tags=["diagnostic"],
+    responses={
+        400: {"description": "Fichier vide ou qui n'est pas une image"},
+        413: {"description": "Image de plus de 10 Mo"},
+    },
+)
+async def predict(
+    file: UploadFile = File(..., description="Photo de la feuille (JPEG, PNG, WebP…)"),
+    top_k: int = Query(3, ge=1, le=10, description="Nombre de classes les plus probables à renvoyer"),
+) -> PredictResponse:
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="L'image dépasse 10 Mo.")
+    if not data:
+        raise HTTPException(status_code=400, detail="Le fichier est vide.")
+    try:
+        image = open_image(data)
+    except InvalidImageError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    predictions = get_classifier().predict(image, top_k=top_k)
+    best = predictions[0]
+    top = []
+    for p in predictions:
+        d = diagnose(p.label)
+        top.append(
+            Candidate(label=p.label, plante=d.plante, saine=d.saine, maladie=d.maladie, confidence=round(p.confidence, 4))
+        )
+
+    return PredictResponse(
+        prediction=best.label,
+        confidence=round(best.confidence, 4),
+        class_index=best.index,
+        diagnostic=DiagnosticOut(**diagnose(best.label).to_dict()),
+        top=top,
+    )
+
+
+# Monté en dernier : la racine « / » prend tout ce que les routes ci-dessus ne prennent pas.
+app = gr.mount_gradio_app(app, build_demo(), path="/", theme=gr.themes.Soft(primary_hue="green"))
