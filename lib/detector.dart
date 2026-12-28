@@ -304,7 +304,8 @@ class _PlantDetectorState extends State<PlantDetector> {
     if (image == null) return;
 
     img.Image resizedImage = img.copyResize(image, width: 224, height: 224);
-    var input = imageToByteListFloat32(resizedImage, 224, 127.5, 127.5);
+    // Le modèle calcule lui-même x * 2 - 1 : il attend des pixels entre 0 et 1.
+    var input = imageToByteListFloat32(resizedImage, 224, 0, 255);
 
     var output = List.filled(_labels.length, 0.0).reshape([1, _labels.length]);
     _interpreter.run(input, output);
