@@ -5,6 +5,7 @@
 - `GET  /health`  : état du service et du modèle
 - `POST /predict` : diagnostic d'une photo (multipart, champ `file`)
 - `GET  /docs`    : documentation Swagger
+- `GET  /classes` : 
 - `/`             : interface Gradio
 """
 
@@ -116,6 +117,26 @@ async def predict(
         top=top,
     )
 
+class ClassInfo(BaseModel):
+    index: int
+    label: str
+    plante: str
+    categorie: str
+    saine: bool
+    maladie: str | None
+
+
+@app.get("/classes", response_model=list[ClassInfo], tags=["diagnostic"])
+def classes(plante: str | None = Query(None, description="Filtrer par plante, ex. : Tomate")) -> list[ClassInfo]:
+    resultat = []
+    for index, label in enumerate(get_classifier().labels):
+        d = diagnose(label)
+        # À COMPLÉTER : si `plante` est donné et différent de d.plante (sans tenir compte des
+        # majuscules : comparez les deux en .lower()), passer à la suite avec `continue`
+        resultat.append(
+            ClassInfo(index=index, label=label, plante=d.plante, categorie=d.categorie, saine=d.saine, maladie=d.maladie)
+        )
+    return resultat
 
 # Monté en dernier : la racine « / » prend tout ce que les routes ci-dessus ne prennent pas.
 app = gr.mount_gradio_app(app, build_demo(), path="/", theme=gr.themes.Soft(primary_hue="green"))
