@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1040" viewBox="0 0 1400 1040" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f4f3a"/>
+    </marker>
+    <style>
+      .t { font-size: 15px; font-weight: bold; fill: #1f3327; }
+      .s { font-size: 12.5px; fill: #3d5446; }
+      .lane { font-size: 18px; font-weight: bold; fill: #1f3327; }
+      .lbl { font-size: 12px; fill: #2f4f3a; font-style: italic; }
+      .box { fill: #ffffff; stroke: #4f8a5f; stroke-width: 2; rx: 10; }
+      .ext { fill: #f4f4f1; stroke: #9a9a90; stroke-width: 1.6; stroke-dasharray: 6 4; rx: 10; }
+      .key { fill: #e7f4e9; stroke: #2f7d45; stroke-width: 2.4; rx: 10; }
+      .arr { stroke: #2f4f3a; stroke-width: 2; fill: none; marker-end: url(#fl); }
+    </style>
+  </defs>
+
+  <rect width="1400" height="1040" fill="#fbfcf8"/>
+  <text x="40" y="48" font-size="26" font-weight="bold" fill="#1f3327">Plant Detector — pipeline complet</text>
+  <text x="40" y="74" class="s">Diagnostic des maladies des plantes à partir de la photo d'une feuille · MobileNetV2 · 38 classes PlantVillage</text>
+
+  <!-- ① Préparation du modèle -->
+  <rect x="20" y="92" width="1360" height="190" rx="14" fill="#f1f6ee" stroke="#cfdccb"/>
+  <text x="40" y="120" class="lane">① Préparation du modèle (hors ligne)</text>
+
+  <rect x="40" y="140" width="230" height="110" class="ext"/>
+  <text x="155" y="170" text-anchor="middle" class="t">Jeu PlantVillage</text>
+  <text x="155" y="192" text-anchor="middle" class="s">~54 000 photos de feuilles</text>
+  <text x="155" y="210" text-anchor="middle" class="s">14 plantes · 38 classes</text>
+  <text x="155" y="228" text-anchor="middle" class="s">(saines et malades)</text>
+
+  <rect x="310" y="140" width="230" height="110" class="ext"/>
+  <text x="425" y="170" text-anchor="middle" class="t">Base MobileNetV2</text>
+  <text x="425" y="192" text-anchor="middle" class="s">TensorFlow Hub, pré-entraînée</text>
+  <text x="425" y="210" text-anchor="middle" class="s">sur ImageNet, entrée 224×224</text>
+  <text x="425" y="228" text-anchor="middle" class="s">(transfer learning)</text>
+
+  <rect x="580" y="140" width="230" height="110" class="ext"/>
+  <text x="695" y="170" text-anchor="middle" class="t">Tête de classification</text>
+  <text x="695" y="192" text-anchor="middle" class="s">Dense (ReLU)</text>
+  <text x="695" y="210" text-anchor="middle" class="s">Dense 38 + softmax</text>
+  <text x="695" y="228" text-anchor="middle" class="s">entraînement Keras</text>
+
+  <rect x="850" y="140" width="230" height="110" class="key"/>
+  <text x="965" y="170" text-anchor="middle" class="t">Export TFLite</text>
+  <text x="965" y="192" text-anchor="middle" class="s">plant_disease_model.tflite</text>
+  <text x="965" y="210" text-anchor="middle" class="s">11,6 Mo, float32</text>
+  <text x="965" y="228" text-anchor="middle" class="s">+ plant_labels.txt (38)</text>
+
+  <rect x="1120" y="140" width="240" height="110" class="box"/>
+  <text x="1240" y="170" text-anchor="middle" class="t">Évaluation</text>
+  <text x="1240" y="192" text-anchor="middle" class="s">scripts/evaluate.py</text>
+  <text x="1240" y="210" text-anchor="middle" class="s">précision top-1 / top-3,</text>
+  <text x="1240" y="228" text-anchor="middle" class="s">matrice de confusion</text>
+
+  <path d="M270,195 H306" class="arr"/>
+  <path d="M540,195 H576" class="arr"/>
+  <path d="M810,195 H846" class="arr"/>
+  <path d="M1080,195 H1116" class="arr"/>
+
+  <!-- ② Inférence -->
+  <rect x="20" y="300" width="1360" height="635" rx="14" fill="#f6f8f3" stroke="#cfdccb"/>
+  <text x="40" y="328" class="lane">② Inférence (en ligne)</text>
+
+  <!-- A. Space statique : lien final -->
+  <rect x="40" y="380" width="220" height="80" class="box"/>
+  <text x="150" y="410" text-anchor="middle" class="t">Navigateur</text>
+  <text x="150" y="432" text-anchor="middle" class="s">photo, caméra, exemples</text>
+
+  <rect x="290" y="345" width="1070" height="140" rx="12" fill="#eef7ef" stroke="#2f7d45" stroke-width="2.4" stroke-dasharray="10 6"/>
+  <text x="305" y="367" font-size="13.5" font-weight="bold" fill="#2f7d45">A · Space Hugging Face (sdk static) · LIEN FINAL · tout tourne dans le navigateur</text>
+
+  <rect x="310" y="385" width="200" height="80" class="box"/>
+  <text x="410" y="412" text-anchor="middle" class="t">Page web</text>
+  <text x="410" y="434" text-anchor="middle" class="s">space_static/index.html</text>
+  <text x="410" y="452" text-anchor="middle" class="s">app.js</text>
+
+  <rect x="555" y="385" width="250" height="80" class="key"/>
+  <text x="680" y="412" text-anchor="middle" class="t">Prétraitement (JS)</text>
+  <text x="680" y="434" text-anchor="middle" class="s">EXIF · canvas 224×224</text>
+  <text x="680" y="452" text-anchor="middle" class="s">pixels ÷ 255 → [0, 1]</text>
+
+  <rect x="845" y="385" width="240" height="80" class="key"/>
+  <text x="965" y="412" text-anchor="middle" class="t">Modèle (TFLite WASM)</text>
+  <text x="965" y="434" text-anchor="middle" class="s">tfjs-tflite, même .tflite</text>
+  <text x="965" y="452" text-anchor="middle" class="s">38 probabilités</text>
+
+  <rect x="1125" y="385" width="215" height="80" class="box"/>
+  <text x="1232" y="412" text-anchor="middle" class="t">Fiche affichée</text>
+  <text x="1232" y="434" text-anchor="middle" class="s">plant_data.json, généré</text>
+  <text x="1232" y="452" text-anchor="middle" class="s">depuis knowledge.py</text>
+
+  <path d="M260,420 H306" class="arr"/>
+  <path d="M510,425 H551" class="arr"/>
+  <path d="M805,425 H841" class="arr"/>
+  <path d="M1085,425 H1121" class="arr"/>
+
+  <!-- B. API Docker -->
+  <rect x="40" y="540" width="220" height="80" class="box"/>
+  <text x="150" y="570" text-anchor="middle" class="t">Navigateur</text>
+  <text x="150" y="592" text-anchor="middle" class="s">interface Gradio</text>
+
+  <rect x="40" y="650" width="220" height="80" class="box"/>
+  <text x="150" y="680" text-anchor="middle" class="t">Client HTTP</text>
+  <text x="150" y="702" text-anchor="middle" class="s">curl, appli · multipart</text>
+
+  <rect x="290" y="505" width="1070" height="260" rx="12" fill="none" stroke="#2f7d45" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="305" y="527" font-size="13.5" font-weight="bold" fill="#2f7d45">B · API du dépôt · conteneur Docker (python:3.12-slim) · uvicorn :7860 · lancement local</text>
+
+  <rect x="310" y="545" width="200" height="75" class="box"/>
+  <text x="410" y="572" text-anchor="middle" class="t">Gradio  « / »</text>
+  <text x="410" y="594" text-anchor="middle" class="s">app.py · fiche diagnostic</text>
+
+  <rect x="310" y="645" width="200" height="100" class="box"/>
+  <text x="410" y="672" text-anchor="middle" class="t">FastAPI</text>
+  <text x="410" y="692" text-anchor="middle" class="s">POST /predict · /health</text>
+  <text x="410" y="710" text-anchor="middle" class="s">/docs (Swagger)</text>
+  <text x="410" y="728" text-anchor="middle" class="s">contrôle : image, ≤ 10 Mo</text>
+
+  <rect x="555" y="560" width="250" height="170" class="key"/>
+  <text x="680" y="588" text-anchor="middle" class="t">Prétraitement</text>
+  <text x="680" y="612" text-anchor="middle" class="s">plant_ai/model.py</text>
+  <text x="680" y="636" text-anchor="middle" class="s">orientation EXIF → RGB</text>
+  <text x="680" y="656" text-anchor="middle" class="s">redimensionnement 224×224</text>
+  <text x="680" y="676" text-anchor="middle" class="s">pixels ÷ 255 → [0, 1]</text>
+  <text x="680" y="696" text-anchor="middle" class="s">tenseur (1, 224, 224, 3)</text>
+
+  <rect x="845" y="560" width="240" height="170" class="key"/>
+  <text x="965" y="588" text-anchor="middle" class="t">Modèle (LiteRT)</text>
+  <text x="965" y="612" text-anchor="middle" class="s">x · 2 − 1 → [−1, 1]</text>
+  <text x="965" y="636" text-anchor="middle" class="s">MobileNetV2 (52 conv.)</text>
+  <text x="965" y="656" text-anchor="middle" class="s">Dense → Dense 38</text>
+  <text x="965" y="676" text-anchor="middle" class="s">softmax : 38 probabilités</text>
+  <text x="965" y="696" text-anchor="middle" class="s">verrou : 1 appel à la fois</text>
+
+  <rect x="1125" y="560" width="215" height="170" class="box"/>
+  <text x="1232" y="588" text-anchor="middle" class="t">Post-traitement</text>
+  <text x="1232" y="612" text-anchor="middle" class="s">plant_ai/knowledge.py</text>
+  <text x="1232" y="636" text-anchor="middle" class="s">top-k des classes</text>
+  <text x="1232" y="656" text-anchor="middle" class="s">plante et maladie (FR)</text>
+  <text x="1232" y="676" text-anchor="middle" class="s">catégorie, soleil, sol,</text>
+  <text x="1232" y="696" text-anchor="middle" class="s">arrosage, traitement</text>
+
+  <!-- C. Flutter + réponse -->
+  <rect x="40" y="800" width="220" height="100" class="box"/>
+  <text x="150" y="830" text-anchor="middle" class="t">App Flutter</text>
+  <text x="150" y="852" text-anchor="middle" class="s">Android / iOS</text>
+  <text x="150" y="870" text-anchor="middle" class="s">caméra ou galerie</text>
+
+  <rect x="310" y="800" width="495" height="100" class="box"/>
+  <text x="557" y="828" text-anchor="middle" class="t">C · Inférence sur le téléphone</text>
+  <text x="557" y="852" text-anchor="middle" class="s">tflite_flutter, même modèle et même prétraitement</text>
+  <text x="557" y="872" text-anchor="middle" class="s">fonctionne sans réseau · historique local</text>
+
+  <rect x="845" y="800" width="495" height="100" class="box"/>
+  <text x="1092" y="828" text-anchor="middle" class="t">Réponse au client</text>
+  <text x="1092" y="852" text-anchor="middle" class="s">API : JSON { prediction, confidence, class_index, diagnostic, top }</text>
+  <text x="1092" y="872" text-anchor="middle" class="s">Gradio : barres de probabilités + fiche d'entretien</text>
+
+  <path d="M260,580 H306" class="arr"/>
+  <path d="M260,690 H306" class="arr"/>
+  <path d="M510,582 H530 V630 H551" class="arr"/>
+  <path d="M510,695 H530 V660 H551" class="arr"/>
+  <path d="M805,645 H841" class="arr"/>
+  <path d="M1085,645 H1121" class="arr"/>
+  <path d="M1232,730 V796" class="arr"/>
+  <path d="M260,850 H306" class="arr"/>
+  <path d="M965,250 V381" class="arr" stroke-dasharray="5 4"/>
+  <text x="975" y="300" class="lbl">le même fichier .tflite sert aux trois :</text>
+  <text x="975" y="316" class="lbl">Space statique, image Docker, app Flutter</text>
+
+  <!-- légende -->
+  <rect x="40" y="960" width="28" height="18" class="ext"/>
+  <text x="78" y="974" class="s">Étape non incluse dans le dépôt : le modèle a été récupéré déjà entraîné</text>
+  <rect x="610" y="960" width="28" height="18" class="key"/>
+  <text x="648" y="974" class="s">Cœur IA (modèle et prétraitement)</text>
+  <rect x="930" y="960" width="28" height="18" class="box"/>
+  <text x="968" y="974" class="s">Code de ce dépôt</text>
+  <text x="40" y="1012" class="s">Lien final : https://huggingface.co/spaces/Melizara/plant-detector · Code et API : https://github.com/Melizara/plant_detector</text>
+</svg>

@@ -1,6 +1,8 @@
-fastapi
-uvicorn
-pillow
-numpy
-tensorflow
-python-multipart
+# Exécution (API + interface). LiteRT remplace TensorFlow : quelques Mo au lieu de ~500.
+ai-edge-litert==2.5.0
+fastapi==0.170.0
+gradio==6.34.0
+numpy==2.5.5
+pillow==13.0.0
+python-multipart==0.0.37
+uvicorn==0.58.0
