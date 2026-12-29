@@ -31,6 +31,7 @@ async function init() {
     ]);
     data = json;
     model = m;
+    afficherPlantes();
     etat("Modèle prêt. Choisissez une photo.");
   } catch (e) {
     console.error(e);
@@ -120,6 +121,20 @@ function depuisInput(e) {
   if (f) analyser(f);
   e.target.value = "";
 }
+
+function afficherPlantes() {
+     const groupes = {};                       // { "Tomate": ["Mildiou", "Alternariose", …], … }
+     for (const c of data.classes) {
+       if (!groupes[c.plante]) groupes[c.plante] = [];
+       if (!c.saine) groupes[c.plante].push(c.maladie);
+     }
+     for (const [plante, maladies] of Object.entries(groupes)) {
+       const li = document.createElement("li");
+       // À COMPLÉTER : mettre dans li.textContent « Tomate : Mildiou, Alternariose, … »
+       // et, si maladies est vide, « Soja : feuille saine uniquement »
+       $("plantes").append(li);
+     }
+   }
 
 $("fichier").addEventListener("change", depuisInput);
 $("camera").addEventListener("change", depuisInput);
