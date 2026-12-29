@@ -107,3 +107,9 @@ def test_chaque_classe_a_sa_fiche():
 
 def test_poivron_n_est_pas_confondu():
     assert diagnose("pepper bell healthy").plante == "Poivron"
+
+def test_classes_liste_les_38_classes(client):
+    r = client.get("/classes")
+    assert r.status_code == 200
+    assert len(r.json()) == 38
+    assert r.json()[0]["label"] == "apple apple scab"
