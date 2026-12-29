@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plant Detector</title>
+  <meta name="description" content="Diagnostic des maladies des plantes à partir de la photo d'une feuille, dans le navigateur.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🌱 Plant Detector</h1>
+    <p>Prenez en photo <strong>une seule feuille</strong>, bien éclairée, sur un fond uni. Le modèle reconnaît
+      14 plantes et 26 maladies (38 classes du jeu PlantVillage).</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="titre-photo">
+      <h2 id="titre-photo">Photo</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="fichier" accept="image/*" hidden>
+        <img id="apercu" alt="" hidden>
+        <span id="consigne">Cliquez ou déposez une photo ici</span>
+      </label>
+      <div class="actions">
+        <label class="bouton">
+          <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+          📷 Prendre une photo
+        </label>
+      </div>
+      <h3>Exemples</h3>
+      <div class="exemples" id="exemples">
+        <button type="button" data-src="samples/tomate_mildiou.jpg"><img src="samples/tomate_mildiou.jpg" alt="Tomate, mildiou"></button>
+        <button type="button" data-src="samples/pommier_tavelure.jpg"><img src="samples/pommier_tavelure.jpg" alt="Pommier, tavelure"></button>
+        <button type="button" data-src="samples/mais_rouille.jpg"><img src="samples/mais_rouille.jpg" alt="Maïs, rouille"></button>
+        <button type="button" data-src="samples/fraisier_sain.jpg"><img src="samples/fraisier_sain.jpg" alt="Fraisier sain"></button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="titre-diag" aria-live="polite">
+      <h2 id="titre-diag">Diagnostic</h2>
+      <p id="etat" class="etat">Chargement du modèle…</p>
+      <div id="resultat" hidden>
+        <p class="plante"><span id="plante"></span> <span id="confiance" class="confiance"></span></p>
+        <p id="badge" class="badge"></p>
+        <p id="alerte" class="alerte" hidden>Confiance faible : la photo est peut-être floue, ou la plante ne fait
+          pas partie des 14 que le modèle connaît.</p>
+        <ol id="scores" class="scores"></ol>
+        <table class="fiche">
+          <tbody>
+            <tr><th scope="row">Catégorie</th><td id="categorie"></td></tr>
+            <tr><th scope="row">Ensoleillement</th><td id="ensoleillement"></td></tr>
+            <tr><th scope="row">Sol</th><td id="sol"></td></tr>
+            <tr><th scope="row">Arrosage</th><td id="arrosage"></td></tr>
+            <tr><th scope="row">Entretien / traitement</th><td id="entretien"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>L'analyse se fait <strong>dans votre navigateur</strong> : la photo n'est envoyée nulle part. Modèle
+      MobileNetV2 (TensorFlow Lite) · pixels ramenés entre 0 et 1 · 91,4 % de bonnes réponses sur 760 images
+      PlantVillage.</p>
+    <p>Code, API FastAPI et pipeline : <a href="https://github.com/Melizara/plant_detector">github.com/Melizara/plant_detector</a>.
+      Les conseils sont indicatifs et ne remplacent pas l'avis d'un agronome.</p>
+  </footer>
+
+  <canvas id="canvas" width="224" height="224" hidden></canvas>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.9.0/dist/tf-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-cpu@4.9.0/dist/tf-backend-cpu.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-tflite@0.0.1-alpha.10/dist/tf-tflite.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

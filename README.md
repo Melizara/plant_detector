@@ -6,10 +6,16 @@ chaque diagnostic, il donne la maladie en français et des conseils d'entretien.
 
 | Livrable | Où |
 |---|---|
-| Déploiement final | **https://huggingface.co/spaces/Melizara/plant-detector** |
-| Endpoint API | `POST https://melizara-plant-detector.hf.space/predict` · doc : [`/docs`](https://melizara-plant-detector.hf.space/docs) |
+| Déploiement final | **https://huggingface.co/spaces/Melizara/plant-detector** (inférence dans le navigateur) |
+| Endpoint API | [`main.py`](main.py) : `POST /predict`, `GET /health`, `/docs`, lancé avec Docker ou `uvicorn` ([voir plus bas](#api)) |
 | Pipeline (capture) | [`docs/pipeline.png`](docs/pipeline.png) |
 | Code de l'IA | [`plant_ai/`](plant_ai/) (prétraitement, inférence, diagnostic), [`scripts/evaluate.py`](scripts/evaluate.py) |
+
+> **Pourquoi le Space est statique.** Le Space Docker (API + Gradio) ne démarre pas : Hugging Face répond
+> « Quota exceeded for flavor cpu-basic, limit=0 », le compte n'a pas droit au CPU gratuit. La version en ligne
+> fait donc tourner le même modèle `.tflite` dans le navigateur, sans serveur. Elle donne le même résultat que
+> l'API sur les 4 photos d'exemple. L'API reste complète dans ce dépôt, et
+> `MODE=docker bash scripts/deploy_space.sh` la remet sur le Space dès que le quota le permet.
 
 ## Pipeline
 
@@ -24,8 +30,13 @@ chaque diagnostic, il donne la maladie en français et des conseils d'entretien.
    de TensorFlow. On obtient 38 probabilités.
 4. **Post-traitement** ([`plant_ai/knowledge.py`](plant_ai/knowledge.py)) : les classes les plus probables, le
    nom de la plante, la maladie, la catégorie et les conseils (soleil, sol, arrosage, traitement).
-5. **Service** : une seule application `uvicorn` sert FastAPI (`/predict`, `/health`, `/docs`) et l'interface
-   Gradio (`/`), dans un conteneur Docker sur Hugging Face Spaces.
+5. **Déploiement**, trois façons d'utiliser le même modèle :
+   - **A. Space Hugging Face statique (lien final)** ([`space_static/`](space_static/)) : la page charge le
+     `.tflite` et le fait tourner dans le navigateur (tfjs-tflite, WebAssembly). Prétraitement identique, réécrit
+     en JavaScript ; les fiches viennent de `plant_data.json`, généré depuis `knowledge.py` par
+     [`scripts/build_static.py`](scripts/build_static.py). La photo n'est envoyée à aucun serveur.
+   - **B. API** : une seule application `uvicorn` sert FastAPI (`/predict`, `/health`, `/docs`) et l'interface
+     Gradio (`/`), dans un conteneur Docker.
 6. **Mobile** : l'app Flutter (`lib/`) embarque le même modèle et fait l'inférence sur le téléphone, sans réseau.
 
 ## Résultats
@@ -49,8 +60,10 @@ Détail par classe : [`docs/evaluation.md`](docs/evaluation.md) · matrice de co
 
 ## API
 
+L'API se lance en local (voir [Lancer en local](#lancer-en-local)), puis :
+
 ```bash
-curl -F "file=@samples/tomate_mildiou.jpg" "https://melizara-plant-detector.hf.space/predict?top_k=3"
+curl -F "file=@samples/tomate_mildiou.jpg" "http://localhost:7860/predict?top_k=3"
 ```
 
 ```json
@@ -83,7 +96,7 @@ En Python :
 
 ```python
 import requests
-r = requests.post("https://melizara-plant-detector.hf.space/predict", files={"file": open("feuille.jpg", "rb")})
+r = requests.post("http://localhost:7860/predict", files={"file": open("feuille.jpg", "rb")})
 print(r.json()["diagnostic"])
 ```
 
@@ -117,7 +130,9 @@ scripts/evaluate.py  évaluation sur un échantillon PlantVillage
 tests/               tests de l'API (pytest)
 samples/             photos d'exemple (PlantVillage)
 docs/                schéma du pipeline, résultats d'évaluation
-space/README.md      configuration du Space Hugging Face (sdk: docker)
+space_static/        version en ligne : page web, inférence dans le navigateur (sdk: static)
+space/README.md      configuration du Space en version Docker (sdk: docker)
+scripts/             évaluation, génération de plant_data.json, déploiement du Space
 Dockerfile           image du Space
 lib/                 application mobile Flutter
 ```
