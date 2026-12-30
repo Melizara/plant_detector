@@ -113,3 +113,18 @@ def test_classes_liste_les_38_classes(client):
     assert r.status_code == 200
     assert len(r.json()) == 38
     assert r.json()[0]["label"] == "apple apple scab"
+
+
+def test_classes_filtre_par_plante(client):
+    r = client.get("/classes", params={"plante": "tomate"})
+    assert r.status_code == 200
+    classes = r.json()
+    assert len(classes) == 10
+    assert all(c["plante"] == "Tomate" for c in classes)
+    assert sum(c["saine"] for c in classes) == 1
+
+
+def test_classes_plante_inconnue(client):
+    r = client.get("/classes", params={"plante": "banane"})
+    assert r.status_code == 200
+    assert r.json() == []
