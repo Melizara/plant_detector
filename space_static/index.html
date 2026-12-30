@@ -55,13 +55,15 @@
             <tr><th scope="row">Entretien / traitement</th><td id="entretien"></td></tr>
           </tbody>
         </table>
+        <button type="button" id="recommencer" class="bouton">Analyser une autre photo</button>
       </div>
     </section>
   </main>
-   <section class="panel plantes">
-     <h2>Plantes reconnues</h2>
-     <ul id="plantes"></ul>
-   </section>
+  <section class="panel plantes" aria-labelledby="titre-plantes">
+    <h2 id="titre-plantes">Plantes reconnues</h2>
+    <p class="etat">Le modèle reconnaît ces 14 plantes, et pour chacune les maladies suivantes :</p>
+    <ul id="plantes"></ul>
+  </section>
 
   <footer>
     <p>L'analyse se fait <strong>dans votre navigateur</strong> : la photo n'est envoyée nulle part. Modèle

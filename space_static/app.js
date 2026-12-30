@@ -123,19 +123,32 @@ function depuisInput(e) {
 }
 
 function afficherPlantes() {
-     const groupes = {};                       // { "Tomate": ["Mildiou", "Alternariose", …], … }
-     for (const c of data.classes) {
-       if (!groupes[c.plante]) groupes[c.plante] = [];
-       if (!c.saine) groupes[c.plante].push(c.maladie);
-     }
-     for (const [plante, maladies] of Object.entries(groupes)) {
-       const li = document.createElement("li");
-       // À COMPLÉTER : mettre dans li.textContent « Tomate : Mildiou, Alternariose, … »
-       // et, si maladies est vide, « Soja : feuille saine uniquement »
-       $("plantes").append(li);
-     }
-   }
+  const groupes = {};                       // { "Tomate": ["Mildiou", "Alternariose", …], … }
+  for (const c of data.classes) {
+    if (!groupes[c.plante]) groupes[c.plante] = [];
+    if (!c.saine) groupes[c.plante].push(c.maladie);
+  }
+  const noms = Object.keys(groupes).sort((x, y) => x.localeCompare(y, "fr"));
+  for (const plante of noms) {
+    const maladies = groupes[plante];
+    const li = document.createElement("li");
+    const nom = document.createElement("strong");
+    nom.textContent = plante;
+    const detail = maladies.length ? maladies.join(", ") : "feuille saine uniquement";
+    li.append(nom, ` : ${detail}`);
+    $("plantes").append(li);
+  }
+}
 
+function recommencer() {
+  $("resultat").hidden = true;
+  $("apercu").hidden = true;
+  $("apercu").removeAttribute("src");
+  $("consigne").hidden = false;
+  etat("Modèle prêt. Choisissez une photo.");
+}
+
+$("recommencer").addEventListener("click", recommencer);
 $("fichier").addEventListener("change", depuisInput);
 $("camera").addEventListener("change", depuisInput);
 
